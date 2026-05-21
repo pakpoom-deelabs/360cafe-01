@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>360 Cafe — Specialty Coffee</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --navy:   #0b1628;
+    --deep:   #0f1e38;
+    --blue:   #1a6cf0;
+    --blue-l: #3d85ff;
+    --blue-d: #0d4db5;
+    --cream:  #f5f0e8;
+    --warm:   #e8dfc9;
+    --gold:   #c8953a;
+    --gold-l: #e8b05a;
+    --white:  #ffffff;
+    --gray:   #8a97a8;
+    --gray-l: #b0bcc9;
+    --text:   #d4dce8;
+
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-body:    system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  img { display: block; width: 100%; object-fit: cover; }
+  a { text-decoration: none; color: inherit; }
+  ul { list-style: none; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--deep); }
+  ::-webkit-scrollbar-thumb { background: var(--blue); border-radius: 2px; }
+
+  /* ── Utility ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 2rem; }
+  .tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue-l);
+    border: 1px solid rgba(61,133,255,.35);
+    border-radius: 2rem;
+    padding: 0.3rem 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 2rem;
+    border-radius: 3rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    transition: all 0.3s var(--ease);
+    cursor: pointer;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: var(--white);
+    box-shadow: 0 0 0 0 rgba(26,108,240,.5);
+  }
+  .btn-primary:hover {
+    background: var(--blue-l);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(26,108,240,.4);
+  }
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 1.5px solid rgba(255,255,255,.3);
+  }
+  .btn-outline:hover {
+    border-color: var(--white);
+    background: rgba(255,255,255,.08);
+    transform: translateY(-2px);
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .btn-gold:hover {
+    background: var(--gold-l);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200,149,58,.35);
+  }
+
+  /* ── Reveal animations ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ══════════════════════════
+     NAV
+  ══════════════════════════ */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.2rem 0;
+    transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+    border-bottom: 1px solid transparent;
+  }
+  nav.scrolled {
+    background: rgba(11,22,40,.85);
+    backdrop-filter: blur(20px);
+    border-color: rgba(255,255,255,.06);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--white);
+  }
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2.5rem;
+  }
+  .nav-links a {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--gray-l);
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta { display: flex; align-items: center; gap: 1rem; }
+  .nav-hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: 4px;
+  }
+  .nav-hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--white);
+    border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  /* ══════════════════════════
+     HERO
+  ══════════════════════════ */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10rem 4rem 6rem 4rem;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 0.2s forwards;
+  }
+  .hero-eyebrow-line { width: 40px; height: 2px; background: var(--blue); }
+  .hero-eyebrow span {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--blue-l);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 5.5vw, 6rem);
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 1.8rem;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 0.35s forwards;
+  }
+  .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--gray-l);
+    max-width: 440px;
+    line-height: 1.7;
+    margin-bottom: 2.8rem;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 0.5s forwards;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 0.65s forwards;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid rgba(255,255,255,.1);
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 0.8s forwards;
+  }
+  .hero-stat-num {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .hero-stat-num span { color: var(--gold); }
+  .hero-stat-label { font-size: 0.75rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .hero-right {
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-right::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, var(--navy) 0%, transparent 40%);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .hero-right img {
+    height: 100%;
+    object-position: center;
+    opacity: 0;
+    animation: fadeIn 1.4s var(--ease) 0.3s forwards;
+  }
+  .hero-badge {
+    position: absolute;
+    bottom: 3rem;
+    right: 3rem;
+    z-index: 3;
+    background: var(--gold);
+    color: var(--navy);
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.8rem;
+    line-height: 1.3;
+    box-shadow: 0 20px 60px rgba(200,149,58,.4);
+    animation: rotate 20s linear infinite;
+    opacity: 0;
+    animation: fadeIn 1s var(--ease) 1s forwards, rotate 20s linear 2s infinite;
+  }
+  .hero-badge-inner { font-size: 1.5rem; display: block; margin-bottom: 0.2rem; }
+  .hero-scroll {
+    position: absolute;
+    bottom: 2rem; left: 4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-size: 0.72rem;
+    color: var(--gray);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 3;
+    opacity: 0;
+    animation: fadeUp 1s var(--ease) 1.2s forwards;
+  }
+  .hero-scroll-line {
+    width: 40px; height: 1px;
+    background: var(--gray);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-scroll-line::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: var(--blue-l);
+    animation: scanline 2s ease-in-out infinite;
+  }
+  .hero-bg-number {
+    position: absolute;
+    bottom: -2rem; left: 0;
+    font-family: var(--font-display);
+    font-size: 30vw;
+    font-weight: 700;
+    color: rgba(26,108,240,.03);
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+    user-select: none;
+  }
+
+  /* ══════════════════════════
+     MARQUEE
+  ══════════════════════════ */
+  .marquee-section {
+    padding: 1.5rem 0;
+    background: var(--blue);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-track {
+    display: inline-flex;
+    animation: marquee 25s linear infinite;
+  }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0 2.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.9);
+  }
+  .marquee-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.5);
+    flex-shrink: 0;
+  }
+
+  /* ══════════════════════════
+     INTRO / PHILOSOPHY
+  ══════════════════════════ */
+  .intro {
+    padding: 8rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,108,240,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .intro-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+  }
+  .intro-left {}
+  .intro-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 4vw, 3.8rem);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.8rem;
+  }
+  .intro-title em { font-style: italic; color: var(--gold); }
+  .intro-body {
+    color: var(--gray-l);
+    font-size: 1rem;
+    line-height: 1.8;
+    margin-bottom: 1.5rem;
+  }
+  .intro-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1rem;
+  }
+  .intro-img-main {
+    grid-column: 1 / -1;
+    height: 300px;
+    border-radius: 1rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .intro-img-main img { height: 100%; }
+  .intro-img-sm {
+    height: 200px;
+    border-radius: 1rem;
+    overflow: hidden;
+  }
+  .intro-img-sm img { height: 100%; }
+  .intro-card {
+    background: var(--blue);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 200px;
+  }
+  .intro-card-icon { font-size: 2rem; }
+  .intro-card-text { font-size: 0.95rem; font-weight: 600; color: var(--white); line-height: 1.3; }
+  .intro-card-sub { font-size: 0.75rem; color: rgba(255,255,255,.7); margin-top: 0.3rem; }
+
+  /* ══════════════════════════
+     CRAFT SECTION (Features)
+  ══════════════════════════ */
+  .craft {
+    padding: 8rem 0;
+    background: var(--deep);
+    position: relative;
+  }
+  .craft::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80%; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,.08), transparent);
+  }
+  .craft-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 5rem;
+  }
+  .craft-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .craft-title em { font-style: italic; color: var(--gold); }
+  .craft-subtitle { color: var(--gray-l); font-size: 1rem; line-height: 1.7; }
+  .craft-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    background: rgba(255,255,255,.06);
+    border: 1.5px solid rgba(255,255,255,.06);
+    border-radius: 1.2rem;
+    overflow: hidden;
+  }
+  .craft-item {
+    background: var(--deep);
+    padding: 3rem 2.5rem;
+    position: relative;
+    transition: background 0.4s;
+  }
+  .craft-item:hover { background: rgba(26,108,240,.07); }
+  .craft-num {
+    font-family: var(--font-display);
+    font-size: 4rem;
+    font-weight: 700;
+    color: rgba(26,108,240,.15);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    transition: color 0.4s;
+  }
+  .craft-item:hover .craft-num { color: rgba(26,108,240,.35); }
+  .craft-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: rgba(26,108,240,.15);
+    display: grid;
+    place-items: center;
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    transition: background 0.4s;
+  }
+  .craft-item:hover .craft-icon { background: var(--blue); }
+  .craft-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.8rem;
+  }
+  .craft-desc { font-size: 0.9rem; color: var(--gray); line-height: 1.7; }
+
+  /* ══════════════════════════
+     MENU
+  ══════════════════════════ */
+  .menu {
+    padding: 8rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 4rem;
+    gap: 2rem;
+  }
+  .menu-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+  }
+  .menu-title em { font-style: italic; color: var(--gold); }
+  .menu-subtitle { color: var(--gray-l); font-size: 0.95rem; max-width: 360px; }
+  .menu-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+    background: rgba(255,255,255,.04);
+    border-radius: 3rem;
+    padding: 0.4rem;
+    width: fit-content;
+  }
+  .menu-tab {
+    padding: 0.5rem 1.5rem;
+    border-radius: 3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: var(--gray);
+    border: none;
+    background: transparent;
+  }
+  .menu-tab.active {
+    background: var(--blue);
+    color: var(--white);
+    box-shadow: 0 4px 15px rgba(26,108,240,.35);
+  }
+  .menu-tab:not(.active):hover { color: var(--white); }
+  .menu-panel { display: none; }
+  .menu-panel.active { display: block; }
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+  .menu-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 1.2rem;
+    overflow: hidden;
+    transition: all 0.4s var(--ease);
+    cursor: pointer;
+  }
+  .menu-card:hover {
+    background: rgba(255,255,255,.06);
+    border-color: rgba(26,108,240,.3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  }
+  .menu-card-img {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+  }
+  .menu-card-img img { height: 100%; transition: transform 0.5s var(--ease); }
+  .menu-card:hover .menu-card-img img { transform: scale(1.06); }
+  .menu-card-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    background: var(--gold);
+    color: var(--navy);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2rem 0.6rem;
+    border-radius: 3rem;
+  }
+  .menu-card-body { padding: 1.4rem 1.5rem; }
+  .menu-card-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+  .menu-card-desc {
+    font-size: 0.8rem;
+    color: var(--gray);
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+  .menu-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .menu-price {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .menu-add {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: rgba(26,108,240,.15);
+    border: 1px solid rgba(26,108,240,.3);
+    display: grid;
+    place-items: center;
+    font-size: 1.1rem;
+    color: var(--blue-l);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .menu-card:hover .menu-add {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+  }
+
+  /* ══════════════════════════
+     EXPERIENCE (Full-bleed)
+  ══════════════════════════ */
+  .experience {
+    position: relative;
+    height: 70vh;
+    min-height: 500px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .experience-bg {
+    position: absolute;
+    inset: 0;
+  }
+  .experience-bg img {
+    height: 100%;
+    object-position: center 60%;
+  }
+  .experience-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(11,22,40,.92) 0%, rgba(11,22,40,.5) 100%);
+  }
+  .experience-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    padding: 0 4rem;
+  }
+  .experience-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .experience-title em { font-style: italic; color: var(--gold); }
+  .experience-body {
+    font-size: 1.05rem;
+    color: rgba(255,255,255,.75);
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+    max-width: 550px;
+  }
+  .experience-pills {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .experience-pill {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255,255,255,.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 3rem;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,.85);
+  }
+  .pill-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  /* ══════════════════════════
+     PROCESS
+  ══════════════════════════ */
+  .process {
+    padding: 8rem 0;
+    background: var(--deep);
+  }
+  .process-header {
+    max-width: 600px;
+    margin-bottom: 5rem;
+  }
+  .process-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .process-title em { font-style: italic; color: var(--gold); }
+  .process-subtitle { color: var(--gray-l); font-size: 0.95rem; line-height: 1.7; }
+  .process-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute;
+    top: 3rem;
+    left: calc(12.5% + 1px);
+    right: calc(12.5% + 1px);
+    height: 1px;
+    background: linear-gradient(to right,
+      var(--blue) 0%, var(--blue) 33.33%,
+      rgba(26,108,240,.3) 33.33%, rgba(26,108,240,.3) 66.66%,
+      rgba(26,108,240,.1) 66.66%, rgba(26,108,240,.1) 100%);
+  }
+  .process-step {
+    padding: 0 2rem;
+    position: relative;
+  }
+  .process-step:first-child { padding-left: 0; }
+  .process-step:last-child { padding-right: 0; }
+  .step-circle {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    background: var(--navy);
+    border: 2px solid rgba(26,108,240,.3);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+    transition: all 0.4s;
+  }
+  .process-step.active .step-circle {
+    background: var(--blue);
+    border-color: var(--blue);
+    box-shadow: 0 0 30px rgba(26,108,240,.5);
+  }
+  .step-num {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 22px; height: 22px;
+    background: var(--gold);
+    border-radius: 50%;
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--navy);
+    display: grid;
+    place-items: center;
+  }
+  .step-name {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.6rem;
+  }
+  .step-desc { font-size: 0.85rem; color: var(--gray); line-height: 1.6; }
+
+  /* ══════════════════════════
+     TESTIMONIALS
+  ══════════════════════════ */
+  .testimonials {
+    padding: 8rem 0;
+    overflow: hidden;
+  }
+  .testimonials-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+  .testimonials-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 0.8rem;
+  }
+  .testimonials-title em { font-style: italic; color: var(--gold); }
+  .testimonials-subtitle { color: var(--gray-l); font-size: 0.95rem; }
+  .testimonials-track {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .testimonial-card {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 1.2rem;
+    padding: 2rem;
+    transition: all 0.4s;
+  }
+  .testimonial-card:hover {
+    background: rgba(255,255,255,.05);
+    border-color: rgba(26,108,240,.25);
+    transform: translateY(-4px);
+  }
+  .testimonial-stars {
+    display: flex;
+    gap: 3px;
+    margin-bottom: 1.2rem;
+  }
+  .star { color: var(--gold); font-size: 0.9rem; }
+  .testimonial-text {
+    font-size: 0.95rem;
+    color: var(--text);
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+    font-style: italic;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .author-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid rgba(26,108,240,.3);
+  }
+  .author-avatar img { height: 100%; }
+  .author-name { font-size: 0.9rem; font-weight: 700; color: var(--white); }
+  .author-role { font-size: 0.75rem; color: var(--gray); }
+  .testimonial-quote {
+    font-size: 3rem;
+    color: rgba(26,108,240,.2);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+    font-family: Georgia, serif;
+  }
+
+  /* ══════════════════════════
+     GALLERY
+  ══════════════════════════ */
+  .gallery {
+    padding: 8rem 0;
+    background: var(--deep);
+  }
+  .gallery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 3rem;
+    gap: 2rem;
+  }
+  .gallery-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+  }
+  .gallery-title em { font-style: italic; color: var(--gold); }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(2, 250px);
+    gap: 1rem;
+    border-radius: 1.2rem;
+    overflow: hidden;
+  }
+  .gallery-item {
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .gallery-item img {
+    height: 100%;
+    transition: transform 0.6s var(--ease);
+  }
+  .gallery-item:hover img { transform: scale(1.08); }
+  .gallery-item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(11,22,40,0);
+    transition: background 0.4s;
+  }
+  .gallery-item:hover::after { background: rgba(26,108,240,.15); }
+  .gallery-item:nth-child(1) { grid-column: 1 / 6; grid-row: 1 / 3; }
+  .gallery-item:nth-child(2) { grid-column: 6 / 9; grid-row: 1; }
+  .gallery-item:nth-child(3) { grid-column: 9 / 13; grid-row: 1; }
+  .gallery-item:nth-child(4) { grid-column: 6 / 9; grid-row: 2; }
+  .gallery-item:nth-child(5) { grid-column: 9 / 13; grid-row: 2; }
+
+  /* ══════════════════════════
+     LOCATION & HOURS
+  ══════════════════════════ */
+  .location {
+    padding: 8rem 0;
+  }
+  .location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .location-left {}
+  .location-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .location-title em { font-style: italic; color: var(--gold); }
+  .location-body { color: var(--gray-l); font-size: 0.95rem; line-height: 1.7; margin-bottom: 2.5rem; }
+  .hours-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+  .hours-item {
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+    border-radius: 0.8rem;
+    padding: 1.2rem 1.5rem;
+  }
+  .hours-day { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray); margin-bottom: 0.3rem; }
+  .hours-time { font-size: 1rem; font-weight: 700; color: var(--white); }
+  .hours-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.7rem;
+    color: #4ade80;
+    font-weight: 600;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #4ade80; animation: pulse 2s ease-in-out infinite; }
+  .location-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+    color: var(--gray-l);
+    font-size: 0.95rem;
+  }
+  .addr-icon { font-size: 1.2rem; margin-top: 0.1rem; flex-shrink: 0; }
+  .location-right {
+    border-radius: 1.2rem;
+    overflow: hidden;
+    height: 450px;
+    position: relative;
+    background: rgba(255,255,255,.03);
+    border: 1px solid rgba(255,255,255,.07);
+  }
+  .location-right img { height: 100%; }
+  .map-overlay {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    right: 1.5rem;
+    background: rgba(11,22,40,.85);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 1rem;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .map-info { flex: 1; }
+  .map-name { font-weight: 700; color: var(--white); margin-bottom: 0.2rem; font-size: 0.95rem; }
+  .map-addr { font-size: 0.8rem; color: var(--gray); }
+
+  /* ══════════════════════════
+     CTA SECTION
+  ══════════════════════════ */
+  .cta {
+    padding: 8rem 0;
+    background: var(--deep);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 800px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(26,108,240,.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-inner {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .cta-title em { font-style: italic; color: var(--gold); }
+  .cta-body { color: var(--gray-l); font-size: 1.05rem; line-height: 1.7; margin-bottom: 3rem; }
+  .cta-form {
+    display: flex;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 3rem;
+    overflow: hidden;
+    padding: 0.35rem 0.35rem 0.35rem 1.5rem;
+    transition: border-color 0.3s;
+  }
+  .cta-form:focus-within { border-color: var(--blue); }
+  .cta-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-size: 0.9rem;
+    min-width: 0;
+  }
+  .cta-input::placeholder { color: var(--gray); }
+  .cta-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .cta-features {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .cta-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+  .cta-feature-check { color: var(--blue-l); font-size: 1rem; }
+
+  /* ══════════════════════════
+     FOOTER
+  ══════════════════════════ */
+  footer {
+    background: #07111f;
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding: 4rem 0 2rem;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 4rem;
+  }
+  .footer-brand {}
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+  .footer-about {
+    font-size: 0.875rem;
+    color: var(--gray);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    max-width: 280px;
+  }
+  .social-links { display: flex; gap: 0.8rem; }
+  .social-link {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.1);
+    display: grid;
+    place-items: center;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+    color: var(--gray-l);
+  }
+  .social-link:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+    transform: translateY(-2px);
+  }
+  .footer-col-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--white);
+    margin-bottom: 1.2rem;
+  }
+  .footer-links { display: flex; flex-direction: column; gap: 0.6rem; }
+  .footer-links a { font-size: 0.875rem; color: var(--gray); transition: color 0.2s; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,.06);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .footer-copyright { font-size: 0.8rem; color: var(--gray); }
+  .footer-legal { display: flex; gap: 1.5rem; }
+  .footer-legal a { font-size: 0.8rem; color: var(--gray); transition: color 0.2s; }
+  .footer-legal a:hover { color: var(--white); }
+
+  /* ══════════════════════════
+     KEYFRAMES
+  ══════════════════════════ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes scanline {
+    0%   { left: -100%; }
+    50%  { left: 100%; }
+    100% { left: 100%; }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.5; transform: scale(0.8); }
+  }
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  /* ══════════════════════════
+     RESPONSIVE
+  ══════════════════════════ */
+  @media (max-width: 1100px) {
+    .menu-grid { grid-template-columns: repeat(2, 1fr); }
+    .gallery-item:nth-child(1) { grid-column: 1 / 7; }
+    .gallery-item:nth-child(2) { grid-column: 7 / 10; }
+    .gallery-item:nth-child(3) { grid-column: 10 / 13; }
+    .gallery-item:nth-child(4) { grid-column: 7 / 10; }
+    .gallery-item:nth-child(5) { grid-column: 10 / 13; }
+    .process-steps { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+    .process-steps::before { display: none; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; min-height: auto; }
+    .hero-left { padding: 9rem 2rem 4rem; }
+    .hero-right { display: none; }
+    .intro-grid { grid-template-columns: 1fr; gap: 4rem; }
+    .craft-grid { grid-template-columns: 1fr; }
+    .location-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .testimonials-track { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+    .gallery-item { grid-column: auto !important; grid-row: auto !important; height: 200px; }
+    .menu-header { flex-direction: column; align-items: flex-start; }
+  }
+
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    .nav-hamburger { display: flex; }
+    .menu-grid { grid-template-columns: 1fr; }
+    .hours-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .cta-form { flex-direction: column; padding: 1rem; gap: 0.5rem; border-radius: 1rem; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .process-steps { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: 1fr; }
+    .gallery-item { height: 220px; }
+    .intro-right { grid-template-columns: 1fr; }
+    .intro-img-main { grid-column: 1; }
+    .intro-img-sm { display: none; }
+    .intro-card { height: auto; padding: 1.5rem; }
+    .experience-content { padding: 0 2rem; }
+    .footer-bottom { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ NAV ══════════════ -->
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="logo-icon">☕</div>
+      <span>360 Cafe</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#craft">Our Craft</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#location">Find Us</a></li>
+    </ul>
+
+    <div class="nav-cta">
+      <a href="#location" class="btn btn-outline" style="padding: 0.6rem 1.4rem; font-size: 0.82rem;">Directions</a>
+      <a href="#cta" class="btn btn-primary" style="padding: 0.6rem 1.4rem; font-size: 0.82rem;">Reserve a Spot</a>
+    </div>
+
+    <div class="nav-hamburger" onclick="toggleMenu(this)">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══════════════ HERO ══════════════ -->
+<section class="hero">
+  <div class="hero-bg-number">360</div>
+
+  <div class="hero-left">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span>Est. 2019 · Specialty Coffee</span>
+    </div>
+
+    <h1 class="hero-title">
+      Where Every<br>
+      Cup Tells a<br>
+      <em>Story.</em>
+    </h1>
+
+    <p class="hero-sub">
+      Expertly sourced. Thoughtfully brewed. Served in a space designed for
+      the curious mind and the wandering soul.
+    </p>
+
+    <div class="hero-actions">
+      <a href="#menu" class="btn btn-primary">Explore Menu ↓</a>
+      <a href="#craft" class="btn btn-outline">Our Process</a>
+    </div>
+
+    <div class="hero-stats">
+      <div>
+        <div class="hero-stat-num">12<span>+</span></div>
+        <div class="hero-stat-label">Origins</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">4.9<span>★</span></div>
+        <div class="hero-stat-label">Rating</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">2k<span>+</span></div>
+        <div class="hero-stat-label">Daily Cups</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <img src="https://picsum.photos/seed/barista-craft/900/1100" alt="Barista crafting specialty coffee" loading="eager">
+    <div class="hero-badge">
+      <span class="hero-badge-inner">★</span>
+      Best<br>Cafe<br>2024
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Scroll to explore
+  </div>
+</section>
+
+<!-- ══════════════ MARQUEE ══════════════ -->
+<div class="marquee-section" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-item"><div class="marquee-dot"></div> Single Origin Espresso</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Cold Brew Concentrate</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Oat Milk Creations</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Pour-Over Selection</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Seasonal Specials</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Farm to Cup</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Artisan Pastries</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Free WiFi</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item"><div class="marquee-dot"></div> Single Origin Espresso</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Cold Brew Concentrate</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Oat Milk Creations</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Pour-Over Selection</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Seasonal Specials</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Farm to Cup</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Artisan Pastries</div>
+    <div class="marquee-item"><div class="marquee-dot"></div> Free WiFi</div>
+  </div>
+</div>
+
+<!-- ══════════════ INTRO ══════════════ -->
+<section class="intro">
+  <div class="container">
+    <div class="intro-grid">
+      <div class="intro-left">
+        <div class="tag reveal">About Us</div>
+        <h2 class="intro-title reveal reveal-delay-1">
+          More than a cafe.<br>
+          A <em>community</em><br>
+          gathering place.
+        </h2>
+        <p class="intro-body reveal reveal-delay-2">
+          360 Cafe was born from a simple belief: exceptional coffee should bring people
+          together. We partner directly with farmers across 12+ origins, paying
+          fair premiums for beans that tell a real story.
+        </p>
+        <p class="intro-body reveal reveal-delay-2">
+          Our minimalist, light-filled space was designed to inspire — whether you're
+          deep in a deadline, catching up with friends, or simply taking a quiet moment
+          for yourself.
+        </p>
+        <a href="#craft" class="btn btn-primary reveal reveal-delay-3">Learn Our Craft</a>
+      </div>
+
+      <div class="intro-right reveal reveal-delay-2">
+        <div class="intro-img-main">
+          <img src="https://picsum.photos/seed/coffeeshop-interior/900/400" alt="360 Cafe interior">
+        </div>
+        <div class="intro-img-sm">
+          <img src="https://picsum.photos/seed/coffee-pour/400/260" alt="Coffee being poured">
+        </div>
+        <div class="intro-card">
+          <div class="intro-card-icon">🌍</div>
+          <div>
+            <div class="intro-card-text">Ethically Sourced from 12+ Origins</div>
+            <div class="intro-card-sub">Direct trade partnerships worldwide</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CRAFT ══════════════ -->
+<section class="craft" id="craft">
+  <div class="container">
+    <div class="craft-header">
+      <div class="tag reveal">Our Craft</div>
+      <h2 class="craft-title reveal reveal-delay-1">
+        Six pillars of an<br>
+        <em>exceptional</em> cup.
+      </h2>
+      <p class="craft-subtitle reveal reveal-delay-2">
+        Every detail matters. From bean to brew, we obsess over the variables
+        that separate a good coffee from an unforgettable one.
+      </p>
+    </div>
+
+    <div class="craft-grid">
+      <div class="craft-item reveal">
+        <div class="craft-num">01</div>
+        <div class="craft-icon">🌱</div>
+        <div class="craft-name">Ethical Sourcing</div>
+        <p class="craft-desc">Direct relationships with farmers who share our commitment to sustainability and fair wages.</p>
+      </div>
+      <div class="craft-item reveal reveal-delay-1">
+        <div class="craft-num">02</div>
+        <div class="craft-icon">🔥</div>
+        <div class="craft-name">Precision Roasting</div>
+        <p class="craft-desc">Small-batch roasting unlocks each bean's unique flavor profile — never over-roasted, never bitter.</p>
+      </div>
+      <div class="craft-item reveal reveal-delay-2">
+        <div class="craft-num">03</div>
+        <div class="craft-icon">⚗️</div>
+        <div class="craft-name">Brew Science</div>
+        <p class="craft-desc">Temperature, grind, ratio, time — we calibrate every variable for peak extraction.</p>
+      </div>
+      <div class="craft-item reveal reveal-delay-3">
+        <div class="craft-num">04</div>
+        <div class="craft-icon">💧</div>
+        <div class="craft-name">Water Quality</div>
+        <p class="craft-desc">Filtered, mineral-balanced water because your coffee is 98% water — it matters more than you think.</p>
+      </div>
+      <div class="craft-item reveal reveal-delay-1">
+        <div class="craft-num">05</div>
+        <div class="craft-icon">🎨</div>
+        <div class="craft-name">Latte Art</div>
+        <p class="craft-desc">Our baristas train for months to craft microfoam and pours that delight both eye and palate.</p>
+      </div>
+      <div class="craft-item reveal reveal-delay-2">
+        <div class="craft-num">06</div>
+        <div class="craft-icon">♻️</div>
+        <div class="craft-name">Zero Waste</div>
+        <p class="craft-desc">Coffee grounds become compost. Packaging is biodegradable. We run on renewable energy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ MENU ══════════════ -->
+<section class="menu" id="menu">
+  <div class="container">
+    <div class="menu-header">
+      <div>
+        <div class="tag reveal">Our Menu</div>
+        <h2 class="menu-title reveal reveal-delay-1">
+          Crafted with<br>
+          <em>intention.</em>
+        </h2>
+      </div>
+      <p class="menu-subtitle reveal reveal-delay-2">
+        Every item on our menu has been tested, tasted, and obsessed over
+        until it earns its place.
+      </p>
+    </div>
+
+    <div class="menu-tabs reveal">
+      <button class="menu-tab active" onclick="switchTab(this, 'espresso')">Espresso</button>
+      <button class="menu-tab" onclick="switchTab(this, 'cold')">Cold Brew</button>
+      <button class="menu-tab" onclick="switchTab(this, 'food')">Food</button>
+    </div>
+
+    <div id="espresso" class="menu-panel active">
+      <div class="menu-grid">
+        <div class="menu-card reveal">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/espresso-shot/400/250" alt="Signature Espresso">
+            <span class="menu-card-badge">Signature</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">360 Espresso</div>
+            <p class="menu-card-desc">Double shot with Ethiopian & Colombian blend. Chocolate, citrus, caramel finish.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$4.50</span>
+              <button class="menu-add" aria-label="Add to order">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card reveal reveal-delay-1">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/latte-art/400/250" alt="Oat Milk Latte">
+            <span class="menu-card-badge">Popular</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Oat Milk Latte</div>
+            <p class="menu-card-desc">House espresso with velvety oat milk. A smooth, naturally sweet cup.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$5.75</span>
+              <button class="menu-add" aria-label="Add to order">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card reveal reveal-delay-2">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/flat-white/400/250" alt="Flat White">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Flat White</div>
+            <p class="menu-card-desc">Ristretto shots with microfoam milk. Intense, smooth, and gloriously balanced.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$5.25</span>
+              <button class="menu-add" aria-label="Add to order">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card reveal reveal-delay-3">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/pour-over-coffee/400/250" alt="Pour Over">
+            <span class="menu-card-badge">Chef's Pick</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Seasonal Pour Over</div>
+            <p class="menu-card-desc">Single-origin, brewed to order. Ask your barista about today's featured origin.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$6.00</span>
+              <button class="menu-add" aria-label="Add to order">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="cold" class="menu-panel">
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/cold-brew-drink/400/250" alt="Classic Cold Brew">
+            <span class="menu-card-badge">Signature</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Classic Cold Brew</div>
+            <p class="menu-card-desc">18-hour steep. Silky smooth with chocolate and dark fruit notes. Served over large-format ice.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$5.50</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/iced-latte/400/250" alt="Blue Drift Latte">
+            <span class="menu-card-badge">New</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Blue Drift Latte</div>
+            <p class="menu-card-desc">Cold brew layered with butterfly pea oat milk. Colour-shifting, instagram-worthy.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$6.50</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/nitro-coffee/400/250" alt="Nitro Brew">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Nitro Brew</div>
+            <p class="menu-card-desc">Cold brew infused with nitrogen for a cascading, Guinness-like foam and ultra-smooth body.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$6.00</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/espresso-tonic/400/250" alt="Espresso Tonic">
+            <span class="menu-card-badge">Popular</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Espresso Tonic</div>
+            <p class="menu-card-desc">Double espresso over bitter tonic water. Surprisingly refreshing — a summer favourite.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$5.75</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="food" class="menu-panel">
+      <div class="menu-grid">
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/croissant-pastry/400/250" alt="Butter Croissant">
+            <span class="menu-card-badge">Bestseller</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Butter Croissant</div>
+            <p class="menu-card-desc">Baked fresh daily. 72-hour laminated dough with local dairy butter.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$4.50</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/avocado-toast/400/250" alt="Avocado Toast">
+            <span class="menu-card-badge">Popular</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Avo Toast</div>
+            <p class="menu-card-desc">Sourdough, smashed avocado, poached egg, dukkah, lemon. Brunch perfected.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$13.00</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/banana-bread/400/250" alt="Banana Bread">
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Banana Bread</div>
+            <p class="menu-card-desc">Walnut banana loaf, toasted, with whipped ricotta and local honey drizzle.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$6.50</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="menu-card">
+          <div class="menu-card-img">
+            <img src="https://picsum.photos/seed/granola-bowl/400/250" alt="Granola Bowl">
+            <span class="menu-card-badge">Vegan</span>
+          </div>
+          <div class="menu-card-body">
+            <div class="menu-card-name">Granola Bowl</div>
+            <p class="menu-card-desc">House-made granola, coconut yoghurt, seasonal fruit, bee pollen, seeds.</p>
+            <div class="menu-card-footer">
+              <span class="menu-price">$10.00</span>
+              <button class="menu-add">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ EXPERIENCE ══════════════ -->
+<section class="experience">
+  <div class="experience-bg">
+    <img src="https://picsum.photos/seed/cafe-ambience/1600/800" alt="360 Cafe atmosphere" loading="lazy">
+  </div>
+  <div class="experience-overlay"></div>
+  <div class="experience-content">
+    <div class="tag reveal">The Atmosphere</div>
+    <h2 class="experience-title reveal reveal-delay-1">
+      A space that<br>
+      <em>breathes</em> with you.
+    </h2>
+    <p class="experience-body reveal reveal-delay-2">
+      Floor-to-ceiling windows flood the room with natural light. Warm timber,
+      exposed concrete, and considered greenery create a space where time slows
+      down just enough to notice your coffee.
+    </p>
+    <div class="experience-pills reveal reveal-delay-3">
+      <div class="experience-pill"><div class="pill-dot"></div> 60 Seats</div>
+      <div class="experience-pill"><div class="pill-dot"></div> Private Pods</div>
+      <div class="experience-pill"><div class="pill-dot"></div> Meeting Room</div>
+      <div class="experience-pill"><div class="pill-dot"></div> Outdoor Terrace</div>
+      <div class="experience-pill"><div class="pill-dot"></div> High-Speed WiFi</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ PROCESS ══════════════ -->
+<section class="process">
+  <div class="container">
+    <div class="process-header">
+      <div class="tag reveal">Bean to Cup</div>
+      <h2 class="process-title reveal reveal-delay-1">
+        The journey of<br>
+        your <em>perfect cup.</em>
+      </h2>
+      <p class="process-subtitle reveal reveal-delay-2">
+        Every cup you drink traveled a remarkable distance. Here's how we honour that journey.
+      </p>
+    </div>
+
+    <div class="process-steps">
+      <div class="process-step active reveal">
+        <div class="step-circle">🌱<div class="step-num">1</div></div>
+        <div class="step-name">Farm Selection</div>
+        <p class="step-desc">We visit farms personally, cup the harvest, and choose only top-grade lots that meet our exacting standards.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-1">
+        <div class="step-circle">🚢<div class="step-num">2</div></div>
+        <div class="step-name">Import & Rest</div>
+        <p class="step-desc">Green beans arrive and rest in our warehouse for 4–8 weeks, allowing moisture to stabilise before roasting.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-2">
+        <div class="step-circle">🔥<div class="step-num">3</div></div>
+        <div class="step-name">Artisan Roast</div>
+        <p class="step-desc">Each batch is roasted to a precision profile we've developed over thousands of calibration sessions.</p>
+      </div>
+      <div class="process-step reveal reveal-delay-3">
+        <div class="step-circle">☕<div class="step-num">4</div></div>
+        <div class="step-name">Expert Brew</div>
+        <p class="step-desc">Your barista extracts the shot with calibrated equipment, serving you within 72 hours of roast date.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ TESTIMONIALS ══════════════ -->
+<section class="testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <div class="tag reveal">Guest Reviews</div>
+      <h2 class="testimonials-title reveal reveal-delay-1">
+        Loved by the<br>
+        <em>community.</em>
+      </h2>
+      <p class="testimonials-subtitle reveal reveal-delay-2">Real words from real regulars.</p>
+    </div>
+
+    <div class="testimonials-track">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">360 is where I write all my best work. The light, the coffee, the music — it all conspires to put me in the zone. The flat white here has ruined me for everywhere else.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://picsum.photos/seed/portrait-alex/80/80" alt="Alex K."></div>
+          <div>
+            <div class="author-name">Alex K.</div>
+            <div class="author-role">UX Designer · Regular since 2021</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">I've hosted three client meetings here and every single time the team has been warm, professional, and on point. The private pod area is a lifesaver for sensitive conversations.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://picsum.photos/seed/portrait-maya/80/80" alt="Maya T."></div>
+          <div>
+            <div class="author-name">Maya T.</div>
+            <div class="author-role">Startup Founder</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-quote">"</div>
+        <div class="testimonial-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="testimonial-text">The Blue Drift Latte is genuinely the most beautiful thing I've ever been served. Tastes incredible too — I come back every Friday as a reward for surviving the week.</p>
+        <div class="testimonial-author">
+          <div class="author-avatar"><img src="https://picsum.photos/seed/portrait-jordan/80/80" alt="Jordan L."></div>
+          <div>
+            <div class="author-name">Jordan L.</div>
+            <div class="author-role">Photographer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ GALLERY ══════════════ -->
+<section class="gallery" id="gallery">
+  <div class="container">
+    <div class="gallery-header">
+      <div>
+        <div class="tag reveal">Gallery</div>
+        <h2 class="gallery-title reveal reveal-delay-1">
+          Life at<br>
+          <em>360 Cafe.</em>
+        </h2>
+      </div>
+      <a href="#" class="btn btn-outline reveal reveal-delay-2" style="flex-shrink:0">View Instagram →</a>
+    </div>
+
+    <div class="gallery-grid reveal">
+      <div class="gallery-item">
+        <img src="https://picsum.photos/seed/coffee-interior-large/800/600" alt="Cafe interior">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/seed/latte-closeup/500/300" alt="Latte art closeup">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/seed/barista-work/500/300" alt="Barista at work">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/seed/coffee-beans/500/300" alt="Fresh coffee beans">
+      </div>
+      <div class="gallery-item">
+        <img src="https://picsum.photos/seed/cafe-terrace/500/300" alt="Outdoor terrace">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ LOCATION ══════════════ -->
+<section class="location" id="location">
+  <div class="container">
+    <div class="location-grid">
+      <div class="location-left">
+        <div class="tag reveal">Find Us</div>
+        <h2 class="location-title reveal reveal-delay-1">
+          Come in.<br>
+          Stay <em>a while.</em>
+        </h2>
+        <p class="location-body reveal reveal-delay-2">
+          We're in the heart of the design district, surrounded by studios,
+          galleries, and the kind of people who appreciate a great cup.
+          Walk-ins always welcome.
+        </p>
+
+        <div class="location-address reveal reveal-delay-2">
+          <span class="addr-icon">📍</span>
+          <div>
+            <div style="color: var(--white); font-weight: 600; margin-bottom: 0.2rem;">360 Cafe</div>
+            <div>42 Brewers Lane, Design District<br>New York, NY 10001</div>
+          </div>
+        </div>
+
+        <div class="location-address reveal reveal-delay-3">
+          <span class="addr-icon">📞</span>
+          <div><a href="tel:+12125550360" style="color: var(--blue-l);">+1 (212) 555-0360</a></div>
+        </div>
+
+        <div class="location-address reveal reveal-delay-3">
+          <span class="addr-icon">✉️</span>
+          <div><a href="mailto:hello@360cafe.com" style="color: var(--blue-l);">hello@360cafe.com</a></div>
+        </div>
+
+        <div class="hours-grid reveal reveal-delay-2" style="margin-top: 2rem;">
+          <div class="hours-item">
+            <div class="hours-day">Monday – Friday</div>
+            <div class="hours-time">7:00 AM – 8:00 PM</div>
+            <div class="hours-status"><div class="status-dot"></div> Open today</div>
+          </div>
+          <div class="hours-item">
+            <div class="hours-day">Saturday</div>
+            <div class="hours-time">8:00 AM – 9:00 PM</div>
+          </div>
+          <div class="hours-item">
+            <div class="hours-day">Sunday</div>
+            <div class="hours-time">9:00 AM – 6:00 PM</div>
+          </div>
+          <div class="hours-item" style="background: rgba(26,108,240,.07); border-color: rgba(26,108,240,.2);">
+            <div class="hours-day">Holiday Hours</div>
+            <div class="hours-time" style="font-size: 0.85rem; color: var(--gray-l);">Check Instagram for seasonal changes</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 2rem;" class="reveal reveal-delay-3">
+          <a href="#" class="btn btn-primary" style="margin-right: 0.8rem;">Get Directions</a>
+          <a href="#" class="btn btn-outline">Reserve a Table</a>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div class="location-right">
+          <img src="https://picsum.photos/seed/neighborhood-map/800/600" alt="360 Cafe neighborhood">
+          <div class="map-overlay">
+            <div class="map-info">
+              <div class="map-name">360 Cafe</div>
+              <div class="map-addr">42 Brewers Lane, Design District, NY</div>
+            </div>
+            <a href="#" class="btn btn-gold" style="padding: 0.6rem 1.2rem; font-size: 0.82rem; flex-shrink: 0;">Open Maps →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ CTA ══════════════ -->
+<section class="cta" id="cta">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="tag reveal">Join the Community</div>
+      <h2 class="cta-title reveal reveal-delay-1">
+        Get your first<br>
+        coffee on <em>us.</em>
+      </h2>
+      <p class="cta-body reveal reveal-delay-2">
+        Sign up for the 360 insiders list and receive a free coffee on your first visit,
+        plus early access to our seasonal menu drops and member-only events.
+      </p>
+      <form class="cta-form reveal reveal-delay-3" onsubmit="handleSubmit(event)">
+        <input class="cta-input" type="email" placeholder="your@email.com" required aria-label="Email address">
+        <button type="submit" class="btn btn-gold" style="flex-shrink: 0;">Claim My Coffee →</button>
+      </form>
+      <div class="cta-features reveal reveal-delay-4">
+        <div class="cta-feature"><span class="cta-feature-check">✓</span> Free welcome coffee</div>
+        <div class="cta-feature"><span class="cta-feature-check">✓</span> No spam, ever</div>
+        <div class="cta-feature"><span class="cta-feature-check">✓</span> Unsubscribe anytime</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <div class="logo-icon">☕</div>
+          <span>360 Cafe</span>
+        </div>
+        <p class="footer-about">
+          A modern specialty coffee shop in the heart of the design district.
+          Open seven days a week for the curious, the creative, and the caffeine-dependent.
+        </p>
+        <div class="social-links">
+          <a href="#" class="social-link" aria-label="Instagram">📸</a>
+          <a href="#" class="social-link" aria-label="Twitter">🐦</a>
+          <a href="#" class="social-link" aria-label="Facebook">👍</a>
+          <a href="#" class="social-link" aria-label="TikTok">🎵</a>
+        </div>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Explore</div>
+        <ul class="footer-links">
+          <li><a href="#menu">Our Menu</a></li>
+          <li><a href="#craft">Our Craft</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#location">Find Us</a></li>
+          <li><a href="#">Events</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Coffee</div>
+        <ul class="footer-links">
+          <li><a href="#">Espresso</a></li>
+          <li><a href="#">Pour Over</a></li>
+          <li><a href="#">Cold Brew</a></li>
+          <li><a href="#">Seasonal Menu</a></li>
+          <li><a href="#">Merch & Beans</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Sustainability</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-copyright">© 2024 360 Cafe. All rights reserved.</div>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Use</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════ JS ══════════════ -->
+<script>
+  /* Nav scroll effect */
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  /* Mobile menu toggle */
+  function toggleMenu(btn) {
+    const spans = btn.querySelectorAll('span');
+    btn.classList.toggle('open');
+    const isOpen = btn.classList.contains('open');
+    spans[0].style.transform = isOpen ? 'rotate(45deg) translate(5px, 5px)' : '';
+    spans[1].style.opacity   = isOpen ? '0' : '';
+    spans[2].style.transform = isOpen ? 'rotate(-45deg) translate(5px, -5px)' : '';
+  }
+
+  /* Reveal on scroll */
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  /* Menu tabs */
+  function switchTab(btn, panelId) {
+    document.querySelectorAll('.menu-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.menu-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(panelId).classList.add('active');
+  }
+
+  /* Add to order button feedback */
+  document.addEventListener('click', (e) => {
+    if (e.target.classList.contains('menu-add')) {
+      const btn = e.target;
+      btn.textContent = '✓';
+      btn.style.background = 'var(--blue)';
+      btn.style.borderColor = 'var(--blue)';
+      btn.style.color = 'var(--white)';
+      setTimeout(() => {
+        btn.textContent = '+';
+        btn.style.background = '';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 1500);
+    }
+  });
+
+  /* CTA form submission */
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    const input = e.target.querySelector('input');
+    btn.textContent = '✓ You\'re on the list!';
+    btn.style.background = '#22c55e';
+    input.value = '';
+    input.placeholder = 'Check your inbox for your free coffee voucher ☕';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Claim My Coffee →';
+      btn.style.background = '';
+      btn.disabled = false;
+      input.placeholder = 'your@email.com';
+    }, 4000);
+  }
+
+  /* Parallax on hero image */
+  const heroRight = document.querySelector('.hero-right img');
+  if (heroRight) {
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y < window.innerHeight) {
+        heroRight.style.transform = `translateY(${y * 0.2}px)`;
+      }
+    }, { passive: true });
+  }
+
+  /* Process step highlighting on scroll */
+  const steps = document.querySelectorAll('.process-step');
+  const stepObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        steps.forEach(s => s.classList.remove('active'));
+        e.target.classList.add('active');
+      }
+    });
+  }, { threshold: 0.6 });
+  steps.forEach(s => stepObserver.observe(s));
+
+  /* Animated counter for hero stats */
+  function animateCounter(el, target, suffix = '') {
+    const duration = 1500;
+    const start = performance.now();
+    const update = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+      const current = Math.round(ease * target);
+      el.textContent = current + suffix;
+      if (t < 1) requestAnimationFrame(update);
+    };
+    requestAnimationFrame(update);
+  }
+
+  const statsObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      const nums = document.querySelectorAll('.hero-stat-num');
+      setTimeout(() => animateCounter(nums[0].childNodes[0], 12, ''), 200);
+      setTimeout(() => animateCounter(nums[2].childNodes[0], 2, 'k'), 400);
+      statsObserver.disconnect();
+    }
+  }, { threshold: 0.5 });
+  const statsEl = document.querySelector('.hero-stats');
+  if (statsEl) statsObserver.observe(statsEl);
+</script>
+
+</body>
+</html>
